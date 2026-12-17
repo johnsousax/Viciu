@@ -119,9 +119,18 @@
     <div class="wrap">
       <div class="sec-h rv">
         <div><span class="kick">Galeria</span><h2>Quem vive o Viciu</h2></div>
-        <p>Toque numa foto para ampliar. Marque <b style="color:#fff">@bendito_viciu</b> nas suas.</p>
+        <p>Arraste para o lado ou use as setas. Toque numa foto para ampliar e marque <b style="color:#fff">@bendito_viciu</b> nas suas.</p>
       </div>
-      <div class="gal" id="gal"></div>
+      <div class="car rv" id="car">
+        <div class="car-view" id="carView"></div>
+        <div class="car-ui">
+          <span class="car-num"><b id="carNum">01</b><i></i><span id="carTot">12</span></span>
+          <div class="car-prog"><i id="carBar"></i></div>
+          <button class="car-btn" data-cd="-1" aria-label="Anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="car-btn red" data-cd="1" aria-label="Próximas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="strip" id="strip"></div>
+      </div>
     </div>
   </section>
 

@@ -216,10 +216,41 @@
 
   /* galeria + lightbox */
   const G = ['1738299', '1738309', '1738270', '1738292', '1738296', '1738262', '1738302', '1738266', '1738297', '1738273', '1738306', '1738263', '1738277', '1738291', '1738282', '1738276', '1738272', '1738280', '1738293', '1738279', '1738307', '1738283', '1738271', '1738290'];
-  $('#gal').innerHTML = G.map((g, i) => `<button class="rv" data-g="${i}" aria-label="Ampliar foto"><img src="${V.IMG + g}.webp" alt="Noite no Viciu" loading="lazy"></button>`).join('');
   const lb = $('#lb'), lbi = $('img', lb); let gi = 0;
+  /* carrossel 2 em 2 */
+  const pages = []; for (let i = 0; i < G.length; i += 2) pages.push(G.slice(i, i + 2));
+  const car = $('#car'), view = $('#carView'), bar = $('#carBar'), strip = $('#strip');
+  view.innerHTML = pages.map((p, pi) => `<div class="page${pi === 0 ? ' on' : ''}">${p.map((g, k) => `<button class="sl" data-g="${pi * 2 + k}" aria-label="Ampliar foto"><img src="${V.IMG + g}.webp" alt="Noite no Viciu" draggable="false" ${pi > 1 ? 'loading="lazy"' : ''}><span class="sl-n">${String(pi * 2 + k + 1).padStart(2, '0')}</span></button>`).join('')}</div>`).join('');
+  strip.innerHTML = G.map((g, i) => `<button data-t="${i}" aria-label="Ver foto ${i + 1}"><img src="${V.IMG + g}.webp" alt="" loading="lazy" draggable="false"></button>`).join('');
+  $('#carTot').textContent = String(pages.length).padStart(2, '0');
+  let cp = 0, moved = false;
+  function goCar(n, dir) {
+    n = (n + pages.length) % pages.length; if (n === cp) return;
+    view.classList.toggle('rev', (dir || (n > cp ? 1 : -1)) < 0);
+    const old = view.children[cp]; old.classList.remove('on'); old.classList.add('out'); setTimeout(() => old.classList.remove('out'), 1200);
+    cp = n; view.children[cp].classList.add('on'); syncCar();
+  }
+  function syncCar() {
+    $('#carNum').textContent = String(cp + 1).padStart(2, '0');
+    $$('button', strip).forEach((b, i) => b.classList.toggle('on', Math.floor(i / 2) === cp));
+    const t = strip.children[cp * 2]; if (t) strip.scrollTo({ left: t.offsetLeft - strip.clientWidth / 2 + t.offsetWidth, behavior: 'smooth' });
+    bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+  }
+  bar.addEventListener('animationend', () => { if (lb.classList.contains('on')) { syncCar(); return; } goCar(cp + 1, 1); });
+  $$('[data-cd]', car).forEach((b) => (b.onclick = () => goCar(cp + Number(b.dataset.cd), Number(b.dataset.cd))));
+  $$('[data-t]', strip).forEach((b) => (b.onclick = () => goCar(Math.floor(b.dataset.t / 2))));
+  car.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') car.classList.add('paused'); });
+  car.addEventListener('pointerleave', () => car.classList.remove('paused'));
+  new IntersectionObserver((es) => es.forEach((e) => car.classList.toggle('off', !e.isIntersecting)), { threshold: 0.25 }).observe(car);
+  let px = null;
+  view.addEventListener('pointerdown', (e) => { px = e.clientX; moved = false; });
+  view.addEventListener('pointermove', (e) => { if (px != null && Math.abs(e.clientX - px) > 10) moved = true; });
+  view.addEventListener('pointerup', (e) => { if (px == null) return; const dx = e.clientX - px; px = null; if (Math.abs(dx) > 45) goCar(cp + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); });
+  view.addEventListener('pointercancel', () => (px = null));
+  addEventListener('keydown', (e) => { if (lb.classList.contains('on') || car.classList.contains('off')) return; if (e.key === 'ArrowRight') goCar(cp + 1, 1); if (e.key === 'ArrowLeft') goCar(cp - 1, -1); });
+  syncCar();
   function lbShow(i) { gi = (i + G.length) % G.length; lbi.src = V.IMG + G[gi] + '.webp'; lbi.style.animation = 'none'; void lbi.offsetWidth; lbi.style.animation = ''; $('.cnt', lb).textContent = `${gi + 1} / ${G.length}`; }
-  $$('[data-g]').forEach((b) => (b.onclick = () => { lbShow(+b.dataset.g); lb.classList.add('on'); }));
+  $$('[data-g]').forEach((b) => (b.onclick = () => { if (moved) { moved = false; return; } lbShow(+b.dataset.g); lb.classList.add('on'); }));
   lb.addEventListener('click', (e) => { const a = e.target.dataset.lb; if (a === 'x' || e.target === lb) lb.classList.remove('on'); else if (a) lbShow(gi + Number(a)); });
   addEventListener('keydown', (e) => { if (!lb.classList.contains('on')) return; if (e.key === 'Escape') lb.classList.remove('on'); if (e.key === 'ArrowRight') lbShow(gi + 1); if (e.key === 'ArrowLeft') lbShow(gi - 1); });
   let tx0 = null; lb.addEventListener('touchstart', (e) => (tx0 = e.touches[0].clientX), { passive: true });

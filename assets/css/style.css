@@ -287,3 +287,53 @@ section{position:relative;z-index:1}
 .mnav a:hover{color:var(--red)}
 .mnav .x{position:absolute;top:18px;right:20px;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);font-size:22px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* carrossel da galeria */
+.car{position:relative}
+.car-view{position:relative;height:min(76vh,680px);touch-action:pan-y;user-select:none;cursor:grab}
+.car-view:active{cursor:grabbing}
+.car-view::before{content:"";position:absolute;inset:10% 15%;border-radius:50%;background:radial-gradient(circle,rgba(227,20,28,.35),transparent 70%);filter:blur(40px);z-index:-1}
+.page{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;pointer-events:none}
+.page.on{pointer-events:auto}
+.sl{position:relative;overflow:hidden;border-radius:28px;height:calc(100% - 56px);
+  clip-path:inset(100% 0 0 0 round 28px);transition:clip-path 1s cubic-bezier(.77,0,.18,1)}
+.sl:nth-child(2){margin-top:56px;transition-delay:.13s}
+.rev .sl{clip-path:inset(0 0 100% 0 round 28px)}
+.page.on .sl{clip-path:inset(0 0 0 0 round 28px)}
+.page.out .sl{clip-path:inset(0 0 100% 0 round 28px)}
+.rev .page.out .sl{clip-path:inset(100% 0 0 0 round 28px)}
+.sl img{width:100%;height:100%;object-fit:cover;transform:scale(1.3) rotate(1.5deg);transition:transform 1.3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.page.on .sl img{transform:scale(1.03);transition:transform 5.5s cubic-bezier(.15,.6,.3,1)}
+.sl::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(11,11,12,.75));pointer-events:none}
+.sl-n{position:absolute;left:20px;bottom:14px;z-index:2;font-family:var(--serif);font-size:44px;line-height:1;color:#fff;opacity:0;transform:translateY(20px);transition:all .7s .5s}
+.page.on .sl-n{opacity:.9;transform:none}
+.sl:hover img{filter:brightness(1.1)}
+.car-ui{display:flex;align-items:center;gap:16px;margin-top:22px}
+.car-num{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:22px;color:var(--mute);min-width:112px}
+.car-num b{font-weight:400;font-size:40px;color:#fff;line-height:1}
+.car-num i{width:22px;height:1.5px;background:var(--mute)}
+.car-prog{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.car-prog i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left;transform:scaleX(0);animation:carp 4.5s linear forwards}
+@keyframes carp{to{transform:scaleX(1)}}
+.car.paused .car-prog i,.car.off .car-prog i{animation-play-state:paused}
+.car-btn{width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;transition:all .25s;flex:none}
+.car-btn svg{width:22px;height:22px}
+.car-btn:hover{border-color:#fff;transform:scale(1.06)}
+.car-btn.red{background:var(--red);border-color:var(--red)}
+.car-btn.red:hover{background:#ff222b}
+.strip{display:flex;gap:8px;margin-top:18px;overflow-x:auto;scrollbar-width:none;padding:4px 2px}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:none;width:58px;height:74px;border-radius:14px;overflow:hidden;opacity:.4;transition:all .35s;outline:2px solid transparent;outline-offset:2px}
+.strip button img{width:100%;height:100%;object-fit:cover}
+.strip button:hover{opacity:.8}
+.strip button.on{opacity:1;outline-color:var(--red);transform:translateY(-3px)}
+@media (max-width:640px){
+  .car-view{height:440px}
+  .page{gap:10px}
+  .sl{border-radius:22px;height:calc(100% - 36px)}
+  .sl:nth-child(2){margin-top:36px}
+  .sl-n{font-size:30px;left:14px}
+  .car-num{min-width:84px}.car-num b{font-size:30px}
+  .car-btn{width:48px;height:48px}
+}
+@media (prefers-reduced-motion:reduce){.car-prog i{animation:carp 6s linear forwards!important}}
